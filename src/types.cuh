@@ -47,16 +47,21 @@
 #include "math.cuh"
 #include "lin_alg_def.cuh"
 
+using std::vector;
+
+// Qt's MOC has a limited parser and can choke on Thrust headers.
+// Skip Thrust when running MOC; normal compilation still sees Thrust.
+#ifndef Q_MOC_RUN
 #include <thrust/device_vector.h>
 #include <thrust/host_vector.h>
 #include <thrust/detail/raw_pointer_cast.h>
 #include <thrust/tuple.h>
 #include <thrust/reduce.h>
 
-using std::vector;
 using thrust::device_vector;
 using thrust::host_vector;
 using thrust::raw_pointer_cast;
+#endif
 
 namespace mt
 {

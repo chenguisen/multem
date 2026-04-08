@@ -38,7 +38,9 @@
 
 #include "cgpu_fcns.cuh"
 #include "quadrature.hpp"
+#if defined(MULTEM_WITH_MATLAB)
 #include <mex.h>
+#endif
 
 namespace mt
 {

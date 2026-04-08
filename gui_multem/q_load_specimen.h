@@ -3,7 +3,7 @@
 
 #include <QtCore>
 #include "q_types.h"
-#include "atom_data.hpp"
+#include "atomic_data.hpp"
 
 template<class T>
 class Load_Specimen

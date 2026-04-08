@@ -31,7 +31,10 @@ CUDA_SOURCES = multem.cu
 
 OTHER_FILES  += $${CUDA_SOURCES}
 
-LIBS_EXT = -L'"$${multem_src_path}"' -llibfftw3f-3 -llibfftw3-3 -llibblas -lliblapack
+# External libs (platform-specific naming)
+win32:LIBS_EXT = -L'"$${multem_src_path}"' -llibfftw3f-3 -llibfftw3-3 -llibblas -lliblapack
+unix:!macx:LIBS_EXT = -lfftw3f -lfftw3 -lblas -llapack
+macx:LIBS_EXT = -lfftw3f -lfftw3 -lblas -llapack
 
 # Include source code path
 INCLUDEPATH += $${multem_src_path}
@@ -46,7 +49,8 @@ win32::LIBS += $${LIBS_EXT}
 SYSTEM_TYPE = 64   # '32' or '64', depending on OS bitness
 
 # Compute architecture= 20 30 32 35 37 50 60
-CUDA_COMPUTE_ARCH = 60
+# NOTE: adjust if your GPU differs (e.g. 86 for Ampere, 89 for Ada, 90 for Hopper)
+CUDA_COMPUTE_ARCH = 86
 for(_a, CUDA_COMPUTE_ARCH):{
     formatted_arch = $$join(_a,' ','-gencode=arch=compute_$${_a},code=sm_', '')
     CUDA_ARCH += $$formatted_arch
@@ -54,13 +58,13 @@ for(_a, CUDA_COMPUTE_ARCH):{
 
 # Path to cuda toolkit install
 macx:CUDA_DIR = "/Developer/NVIDIA/CUDA-8.0"
-linux:CUDA_DIR = "/usr/local/cuda-8.0"
+linux:CUDA_DIR = "/usr/local/cuda"
 win32:CUDA_DIR = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v8.0"
 CUDA_DIR = $$clean_path($${CUDA_DIR})
 
 # Path to cuda SDK install
 macx:CUDA_SDK = "/Developer/NVIDIA/CUDA-8.0/samples"
-linux:CUDA_SDK = "/usr/local/cuda-8.0/samples"
+linux:CUDA_SDK = "/usr/local/cuda/samples"
 win32:CUDA_SDK = "C:\ProgramData\NVIDIA Corporation\CUDA Samples\v8.0"
 CUDA_SDK = $$clean_path($${CUDA_SDK})
 
@@ -97,14 +101,14 @@ else{
     CUDA_OBJ_DIR = release
 }
 
-CUDA_DEFINES += "--compiler-options=/D_CRT_SECURE_NO_DEPRECATE,/D_SCL_SECURE_NO_DEPRECATE,/D_SECURE_SCL=0"
+win32:CUDA_DEFINES += "--compiler-options=/D_CRT_SECURE_NO_DEPRECATE,/D_SCL_SECURE_NO_DEPRECATE,/D_SECURE_SCL=0"
 
 NVCC_FLAGS += $${CUDA_ARCH} $${CUDA_DEFINES}
 
-QMAKE_CFLAGS_DEBUG += /Zi /MDd /MP2
-QMAKE_CXXFLAGS_DEBUG += /MDd
-QMAKE_CFLAGS_RELEASE += /O2 /MD /MP2
-QMAKE_CXXFLAGS_RELEASE += /MD
+win32:QMAKE_CFLAGS_DEBUG += /Zi /MDd /MP2
+win32:QMAKE_CXXFLAGS_DEBUG += /MDd
+win32:QMAKE_CFLAGS_RELEASE += /O2 /MD /MP2
+win32:QMAKE_CXXFLAGS_RELEASE += /MD
 
 macx:CUDA_OBJ_EXT = .o
 linux:CUDA_OBJ_EXT = .o
@@ -112,7 +116,8 @@ win32:CUDA_OBJ_EXT = .obj
 
 cuda.input = OTHER_FILES
 cuda.output = $${CUDA_OBJ_DIR}/${QMAKE_FILE_BASE}_cuda$${CUDA_OBJ_EXT}
-cuda.commands = '"$${CUDA_DIR}/bin/nvcc.exe"' -c --machine $${SYSTEM_TYPE} $${NVCC_FLAGS} $${CUDA_INC} $${CUDA_LIBS} $${LIBS_EXT} -c -o ${QMAKE_FILE_OUT} ${QMAKE_FILE_NAME}
+win32:cuda.commands = '"$${CUDA_DIR}/bin/nvcc.exe"' -c --machine $${SYSTEM_TYPE} $${NVCC_FLAGS} $${CUDA_INC} $${CUDA_LIBS} $${LIBS_EXT} -c -o ${QMAKE_FILE_OUT} ${QMAKE_FILE_NAME}
+unix:cuda.commands = '"$${CUDA_DIR}/bin/nvcc"' -c --machine $${SYSTEM_TYPE} $${NVCC_FLAGS} $${CUDA_INC} $${CUDA_LIBS} $${LIBS_EXT} -c -o ${QMAKE_FILE_OUT} ${QMAKE_FILE_NAME}
 cuda.dependency_type = TYPE_C
 QMAKE_EXTRA_COMPILERS += cuda
 

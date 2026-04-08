@@ -20,6 +20,8 @@
 #define STREAM_H
 
 #include <thread>
+#include <functional>
+#include <mutex>
 
 #include <cuda.h>
 #include <cuda_runtime.h>

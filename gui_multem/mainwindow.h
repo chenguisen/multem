@@ -3,7 +3,6 @@
 
 #include "types.cuh"
 #include "atomic_data.hpp"
-#include "atom_data.hpp"
 #include "input_multislice.cuh"
 #include "output_multislice.hpp"
 

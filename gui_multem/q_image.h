@@ -1,8 +1,8 @@
 #ifndef Q_IMAGE_H
 #define Q_IMAGE_H
 
-#include <thrust/complex.h>
 #include "types.cuh"
+#include <vector>
 
 #include <QWidget>
 #include <QtWidgets>
@@ -13,7 +13,7 @@ class Data_Image : public QWidget
 	Q_OBJECT
 
 public:
-	using TVector_s = thrust::host_vector<float>;
+	using TVector_s = std::vector<float>;
 
 	explicit Data_Image(QWidget *parent = Q_NULLPTR)
 	: QWidget(parent), nx(0), ny(0), nxy(0), image(nullptr),
