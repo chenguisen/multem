@@ -1,0 +1,3 @@
+/media/chenguisen/WD_BLACK/cgs/cgs/program/multem_cgs/multem/build-cli/CMakeFiles/multem_cli.dir
+/media/chenguisen/WD_BLACK/cgs/cgs/program/multem_cgs/multem/build-cli/CMakeFiles/edit_cache.dir
+/media/chenguisen/WD_BLACK/cgs/cgs/program/multem_cgs/multem/build-cli/CMakeFiles/rebuild_cache.dir
